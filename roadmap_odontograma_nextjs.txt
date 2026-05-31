@@ -1,0 +1,79 @@
+===============================================================================
+ROADMAP E CONTEXTO: DESENVOLVIMENTO DE ODONTOGRAMA INTERATIVO (NEXT.JS)
+===============================================================================
+
+CONTEXTO DO PROJETO
+-------------------------------------------------------------------------------
+Objetivo: Criar um MVP (Produto Mínimo Viável) de um sistema odontológico onde 
+o usuário pode interagir com uma arcada dentária, selecionar a face específica 
+de um dente e atribuir procedimentos (ex: Restauração, Canal, Extração).
+
+Abordagem Tecnológica Escolhida:
+- Framework: Next.js (React) pela robustez e ecossistema de bibliotecas.
+- Estilização: Tailwind CSS para agilidade na criação da interface e modais.
+- Gráficos: Componentes React em formato JSX contendo SVGs fatiados (5 faces).
+- Estado Global: Zustand (leve, focado e ideal para React) para gerenciar as 
+  seleções e procedimentos aplicados.
+- Persistência: LocalStorage (via middleware do Zustand) já que inicialmente 
+  não haverá backend.
+
+-------------------------------------------------------------------------------
+ROADMAP DE IMPLEMENTAÇÃO (PASSO A PASSO)
+-------------------------------------------------------------------------------
+
+FASE 1: PREPARAÇÃO DO AMBIENTE
+1. Criar o projeto Next.js com Tailwind:
+   Comando: npx create-next-app@latest odontograma-app
+   (Selecione 'Yes' para Tailwind CSS, App Router e TypeScript/JavaScript)
+2. Instalar bibliotecas de apoio:
+   Comando: npm install zustand (Para estado global)
+   Comando: npm install clsx tailwind-merge (Opcional: para ajudar com classes CSS dinâmicas)
+
+FASE 2: MODELAGEM DO ESTADO GLOBAL (ZUSTAND)
+1. Criar o arquivo de store (ex: 'store/useOdontogramaStore.js').
+2. Definir o Estado Inicial:
+   - 'dentes': Um objeto ou array representando os 32 dentes. Cada dente deve 
+     ter um ID (FDI) e suas 5 faces (vestibular, lingual, oclusal, mesial, distal).
+   - 'selecaoAtual': Objeto contendo { idDente: null, face: null } para saber 
+     onde o usuário acabou de clicar.
+3. Definir as Ações:
+   - 'selecionarFace(idDente, face)'
+   - 'adicionarProcedimento(idDente, face, procedimento)'
+   - 'limparSelecao()'
+4. Configurar o 'persist middleware' do Zustand para salvar os dados no LocalStorage.
+
+FASE 3: PREPARAÇÃO DO COMPONENTE VETORIAL (SVG -> JSX)
+1. Extrair ou criar um vetor SVG de um dente esquemático dividido em 5 regiões.
+2. Usar uma ferramenta como 'SVG to JSX' (SVGR) para converter o código puro 
+  para sintaxe React.
+3. Criar o componente <Tooth id="..." />.
+4. Dentro do <Tooth />, aplicar eventos 'onClick' em cada tag <path> (face do dente), 
+   chamando a ação 'selecionarFace' do Zustand.
+5. Usar propriedades dinâmicas do Tailwind para mudar o preenchimento (fill) 
+   da face dependendo se ela está selecionada ou com procedimento 
+   (ex: className={isActive ? 'fill-blue-500' : 'fill-white'}).
+
+FASE 4: MONTAGEM DA ARCADA (GRID DE DENTES)
+1. Criar o componente principal <Odontogram />.
+2. Organizar a tela em 4 quadrantes (FDI):
+   - Superior Esquerdo (18 a 11) | Superior Direito (21 a 28)
+   - Inferior Esquerdo (48 a 41) | Inferior Direito (31 a 38)
+3. Fazer um loop (map) renderizando o componente <Tooth /> para cada número, 
+   passando o ID correto via Props.
+
+FASE 5: INTERFACE DE PROCEDIMENTOS (MODAL)
+1. Criar o componente <ProcedurePanel /> ou <ProcedureModal />.
+2. Conectar este componente ao Zustand para "escutar" a 'selecaoAtual'.
+3. O modal só deve ser renderizado se (selecaoAtual.idDente !== null).
+4. Mostrar o título dinâmico: "Procedimento para o Dente X - Face Y".
+5. Adicionar botões com os procedimentos padrão (Canal, Resina, Limpeza) que 
+   disparam a action 'adicionarProcedimento' e fecham o modal em seguida.
+
+FASE 6: TESTES E POLIMENTO VISUAL
+1. Adicionar efeitos de 'hover' no SVG (ex: hover:fill-gray-200) para indicar 
+   ao usuário que as faces são clicáveis.
+2. Adicionar uma legenda de cores na tela (ex: Azul = Selecionado, Vermelho = 
+   Com Procedimento).
+3. Testar o fluxo completo: Clicar na face oclusal do 16 -> Escolher Resina -> 
+   Verificar se a face oclusal do 16 ficou com a cor de tratamento.
+===============================================================================
